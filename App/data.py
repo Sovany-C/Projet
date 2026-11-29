@@ -51,39 +51,3 @@ if __name__ == "__main__":
     print(len(tous),"Pokémon chargés")
     feu = list_conv(filter(tous, type="Fire"))
     print([p["name"] for p in feu[:5]])
-
-    
-# Groupe Clustering
-
-def cluster(df):
-    # Normalisation
-    scaler = StandardScaler()
-
-    # Clustering
-    # t0 = time.perf_counter()
-    kmeans = KMeans(n_clusters=4, random_state=42)
-    X = scaler.fit_transform(df[STATS])
-    kmeans.fit(X)
-    labels = kmeans.predict(X)
-    # t_kmeans = time.perf_counter() - t0
-
-    # print(t_kmeans)
-
-    # Projection sur PCA
-    pca = PCA(n_components=2, random_state=42)
-    coords = pca.fit_transform(X)
-
-    dt_cluster = df.copy()
-    dt_cluster["cluster"] = labels
-    dt_cluster["pc1"] = coords[:,0]
-    dt_cluster["pc2"] = coords[:,1]
-
-    # Infos pour le graphique et l'interprétation, rangées dans .attrs
-    dt_cluster.attrs["pca_variance"] = pca.explained_variance_ratio_.tolist()
-    dt_cluster.attrs["pca_poids"] = {
-        stat: (float(p1), float(p2))
-        for stat, p1, p2 in zip(STATS, pca.components_[0], pca.components_[1])
-    }
-    return dt_cluster
-
-

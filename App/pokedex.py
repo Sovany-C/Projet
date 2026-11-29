@@ -1,6 +1,7 @@
 import customtkinter as ctk
 from pages import HomePage,ClusterPage,PredictionPage,ScanPage, PokemonWindow
-from data import load_pokemons, cluster
+from data import load_pokemons
+from modele import cluster
 
 
 ctk.set_appearance_mode("dark")  # "light", "dark" or "system"
