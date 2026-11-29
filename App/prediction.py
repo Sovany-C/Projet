@@ -14,9 +14,9 @@ scaler=StandardScaler()
 scaler.fit(X_leg)
 X_leg_scaled=scaler.transform(X_leg)
 
-#Création + entrainement du modèle KNN
+#Création + entrainement du modèle KNN pondéré avec 3 voisins
 
-model_scaled_3=KNeighborsClassifier(n_neighbors=3)
+model_scaled_3=KNeighborsClassifier(n_neighbors=3, weights="distance")
 model_scaled_3.fit(X_leg_scaled,Y_leg)
 
 # Prédire le caractère légendaire d'un Pokémon à partir des statistiques données par l'utilisateur
@@ -25,10 +25,10 @@ def predict_legendary(stats):
     pokemon=pd.DataFrame([stats], columns=STATS)
     # Normaliser les données du Pokémon
     pokemon_scaled=scaler.transform(pokemon)
-    return model_scaled_3.predict(pokemon_scaled)[0]
-    # pour extraire la première valeur du tableau de sortie, on met [0] à la fin de la ligne, puisque la fonction renvoie un tableau avec une seule valeur.
-
-
+    prediction = model_scaled_3.predict(pokemon_scaled)
+    probabilite = model_scaled_3.predict_proba(pokemon_scaled)
+    return prediction[0], probabilite[0][1]
+    # pour renvoyer la classe prédite (0 ou 1) et la probabilité d'être légendaire (entre 0 et 1)
 # TEST Poké legendaire
 
 # print(predict_legendary({
