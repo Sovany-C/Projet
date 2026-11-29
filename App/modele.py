@@ -1,6 +1,10 @@
 import pandas as pd
 from sklearn.neighbors import KNeighborsClassifier
 from sklearn.preprocessing import StandardScaler
+
+from sklearn.cluster import KMeans
+from sklearn.decomposition import PCA
+
 from data import load_pokemons, STATS
 
 data = load_pokemons()
@@ -51,3 +55,35 @@ def predict_legendary(stats):
 #     "sp_def": 50,
 #     "speed": 90
 # }))
+
+# Groupe Clustering
+
+# Création et entraînement clustering
+kmeans = KMeans(n_clusters=4, random_state=42)
+kmeans.fit(X_leg_scaled)
+labels = kmeans.predict(X_leg_scaled)
+
+def cluster(df):
+    """Clustering des données de bases"""
+    # Projection sur PCA
+    pca = PCA(n_components=2, random_state=42)
+    coords = pca.fit_transform(X_leg_scaled)
+
+    dt_cluster = df.copy()
+    dt_cluster["cluster"] = labels
+    dt_cluster["pc1"] = coords[:,0]
+    dt_cluster["pc2"] = coords[:,1]
+
+    # Infos pour le graphique et l'interprétation, rangées dans .attrs
+    dt_cluster.attrs["pca_variance"] = pca.explained_variance_ratio_.tolist()
+    dt_cluster.attrs["pca_poids"] = {
+        stat: (float(p1), float(p2))
+        for stat, p1, p2 in zip(STATS, pca.components_[0], pca.components_[1])
+    }
+    return dt_cluster
+
+def predict_cluster(stats):
+    pokemon=pd.DataFrame([stats], columns=STATS)
+    # Normaliser les données du Pokémon
+    pokemon_scaled=scaler.transform(pokemon)
+    return kmeans.predict(pokemon_scaled)[0]

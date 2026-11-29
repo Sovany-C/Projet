@@ -4,7 +4,7 @@ from texte import CLUSTERS
 from matplotlib.figure import Figure
 from matplotlib.backends.backend_tkagg import FigureCanvasTkAgg
 import numpy as np
-from prediction import predict_legendary
+from modele import predict_legendary, predict_cluster
 
 TYPE_COLORS = {
     "Normal": "#A8A878", "Fire": "#F08030", "Water": "#6890F0", "Grass": "#78C850",
@@ -218,9 +218,24 @@ class ClusterPage(ctk.CTkFrame):
             p = self.records[i]
             self.info.xy = self.points[i]
             self.info.set_text(f"{p['name']}\nGroupe {p['cluster']}")
+            self.placer_infobulle(i)                                  # ligne ajoutée
             self.info.set_visible(True)
-            zone.configure(cursor="hand2")                     # curseur main
+            zone.configure(cursor="hand2")
         self.canvas.draw_idle()
+        
+    def placer_infobulle(self, i):
+        """Place le texte à gauche / en dessous du point s'il est près du bord droit / haut."""
+        x, y = self.ax.transData.transform(self.points[i])        # position du point en pixels
+        boite = self.ax.bbox                                      # zone des axes en pixels
+        fx = (x - boite.x0) / boite.width                         # 0 = bord gauche, 1 = bord droit
+        fy = (y - boite.y0) / boite.height                        # 0 = bas, 1 = haut
+
+        dx = -12 if fx > 0.6 else 12                              # moitié droite : texte vers la gauche
+        dy = -12 if fy > 0.75 else 12                             # haut : texte vers le bas
+
+        self.info.set_position((dx, dy))                          # décalage en points depuis le point
+        self.info.set_ha("right" if dx < 0 else "left")           # le texte s'aligne du bon côté
+        self.info.set_va("top" if dy < 0 else "bottom")
 
 
 class PredictionPage(ctk.CTkFrame):
@@ -246,14 +261,18 @@ class PredictionPage(ctk.CTkFrame):
         self.stat_ent = {}
         for j, (stat,cle) in enumerate(self.STATS):
             ctk.CTkLabel(self.zone, text=str(stat), width=110, corner_radius=6,font=("Arial", 14, "bold"), anchor="w").grid(row=j, column=0, padx=10, pady=10)
-            entry = ctk.CTkEntry(self.zone,  width=240, height=30, placeholder_text="Taper un nombre")
+            entry = ctk.CTkEntry(self.zone,  width=240, height=30, placeholder_text="1")
             entry.grid(row=j, column=1, padx=10, pady=10)
             self.stat_ent[cle] = entry
 
         self.pred_button = ctk.CTkButton(self.zone, text="Prediction", command=self.predict, fg_color=["#DC0A2D","#144870"], hover_color=["#DC0A2D","#44eee6"])
         self.pred_button.grid(row=7, column=0, pady=(0,10), padx=10, sticky = 'ew', columnspan=2)
-        self.resultat = ctk.CTkLabel(self.zone, text="", font=ctk.CTkFont(size=17, weight="bold"))
-        self.resultat.grid(row=8, column=0, columnspan=2, pady=10)
+
+        self.resultat1 = ctk.CTkLabel(self.zone, text="", font=("Arial", 14, "bold"))
+        self.resultat1.grid(row=8, column=0, columnspan=2, pady=10)
+
+        self.resultat2 = ctk.CTkLabel(self.zone, text="", font=("Arial", 14, "bold"))
+        self.resultat2.grid(row=9, column=0, columnspan=2, pady=10)
 
         
     def stat_read(self):
@@ -282,18 +301,24 @@ class PredictionPage(ctk.CTkFrame):
         return valeurs
 
     def predict(self):
+        self.resultat1.configure(text="")
+        self.resultat2.configure(text="")
         stats = self.stat_read()
         if stats is None:                  # saisie invalide : on s'arrête, le message est affiché
             return
         print(stats)
-        resultat, probabilite = predict_legendary(stats)
-        print(resultat, probabilite)
+        resultat_leg, probabilite = predict_legendary(stats)
+        print(resultat_leg, probabilite)
+        resultat_cluster = predict_cluster(stats)
         self.vider_champs()
 
-        if resultat == 1:
-            self.resultat.configure(text=f"Prédiction : Ce Pokémon est légendaire !\nProbabilité d'être légendaire : {probabilite:.2%}", text_color="#83f158")
+        if resultat_leg == 1:
+            self.resultat1.configure(text=f"Prédiction : Ce Pokémon est légendaire !\nProbabilité d'être légendaire : {probabilite:.2%}", text_color="#83f158")
         else:
-            self.resultat.configure(text=f"Prédiction : Ce Pokémon n'est pas légendaire.\nProbabilité d'être légendaire : {probabilite:.2%}", text_color="#E74C3C")
+            self.resultat1.configure(text=f"Prédiction : Ce Pokémon n'est pas légendaire.\nProbabilité d'être légendaire : {probabilite:.2%}", text_color="#E74C3C")
+
+        self.resultat2.configure(text=f"Groupe {resultat_cluster}")
+        
 
     def vider_champs(self):
         for entree in self.stat_ent.values():
