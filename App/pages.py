@@ -255,7 +255,7 @@ class PredictionPage(ctk.CTkFrame):
         self.erreur = ctk.CTkLabel(self, text="", text_color="#E74C3C", border_color="black", border_width=2)
         self.erreur.grid(row=1, padx = 10, pady=10, sticky="ew", columnspan=2) 
 
-        self.zone = ctk.CTkFrame(self,fg_color="gray", border_color="black", border_width=2)
+        self.zone = ctk.CTkFrame(self,fg_color="gray", border_width=2)
         self.zone.grid(row=2, column=0, padx=40,pady=40)
 
         self.stat_ent = {}
