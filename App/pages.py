@@ -255,24 +255,50 @@ class PredictionPage(ctk.CTkFrame):
         self.erreur = ctk.CTkLabel(self, text="", text_color="#E74C3C", border_color="black", border_width=2)
         self.erreur.grid(row=1, padx = 10, pady=10, sticky="ew", columnspan=2) 
 
-        self.zone = ctk.CTkFrame(self,fg_color="gray", border_width=2)
-        self.zone.grid(row=2, column=0, padx=40,pady=40)
+        self.zone = ctk.CTkFrame(self,fg_color="#ECECEC", border_width=2, width=500, height=460)
+        self.zone.grid(row=2, column=0, padx=10,pady=40, sticky="e")
+        self.zone.grid_propagate(False)
+        self.zone.grid_columnconfigure(1, weight=1)
+
+
+        self.titre_stats = ctk.CTkLabel(self.zone, text="Caractéristiques du Pokémon", font=("Arial", 22, "bold"))
+        self.titre_stats.grid(row=0, column=0, columnspan=2, pady=20)
 
         self.stat_ent = {}
         for j, (stat,cle) in enumerate(self.STATS):
-            ctk.CTkLabel(self.zone, text=str(stat), width=110, corner_radius=6,font=("Arial", 14, "bold"), anchor="w").grid(row=j, column=0, padx=10, pady=10)
+            ctk.CTkLabel(self.zone, text=str(stat), width=110, corner_radius=6,font=("Arial", 14, "bold"), anchor="w").grid(row=j+1, column=0, padx=10, pady=10)
             entry = ctk.CTkEntry(self.zone,  width=240, height=30, placeholder_text="1")
-            entry.grid(row=j, column=1, padx=10, pady=10)
+            entry.grid(row=j+1, column=1, padx=10, pady=10, sticky="ew")
             self.stat_ent[cle] = entry
 
         self.pred_button = ctk.CTkButton(self.zone, text="Prediction", command=self.predict, fg_color=["#DC0A2D","#144870"], hover_color=["#DC0A2D","#44eee6"])
-        self.pred_button.grid(row=7, column=0, pady=(0,10), padx=10, sticky = 'ew', columnspan=2)
+        self.pred_button.grid(row=8, column=0, pady=(0,10), padx=10, sticky = 'ew', columnspan=2)
 
-        self.resultat1 = ctk.CTkLabel(self.zone, text="", font=("Arial", 14, "bold"))
-        self.resultat1.grid(row=8, column=0, columnspan=2, pady=10)
+        self.zone_resultats = ctk.CTkFrame(self, fg_color="#ECECEC", border_width=2, width=500, height=460)
+        self.zone_resultats.grid(row=2, column=1, padx=10, pady=40, sticky="w")
+        self.zone_resultats.grid_propagate(False)
+        self.zone_resultats.grid_columnconfigure(0, weight=1)
 
-        self.resultat2 = ctk.CTkLabel(self.zone, text="", font=("Arial", 14, "bold"))
-        self.resultat2.grid(row=9, column=0, columnspan=2, pady=10)
+        ctk.CTkLabel(
+            self.zone_resultats,
+            text="Résultats de la prédiction",
+            font=("Arial", 22, "bold")
+        ).grid(row=0, column=0, pady=20)
+
+        self.resultat1 = ctk.CTkLabel(self.zone_resultats, text="", font=("Arial", 14, "bold"))
+        self.resultat1.grid(row=1, column=0, padx=20, pady=20)
+
+        ctk.CTkLabel(
+            self.zone_resultats,
+            text="Probabilité d'être légendaire",
+            font=("Arial", 18)
+        ).grid(row=2, column=0, pady=(10, 0)) 
+               
+        self.proba = ctk.CTkLabel(self.zone_resultats, text="", font=("Arial", 48, "bold"))
+        self.proba.grid(row=2, column=0, pady=20)
+
+        self.resultat2 = ctk.CTkLabel(self.zone_resultats, text="", font=("Arial", 14, "bold"))
+        self.resultat2.grid(row=3, column=0, padx=20, pady=20)
 
         
     def stat_read(self):
@@ -303,6 +329,7 @@ class PredictionPage(ctk.CTkFrame):
     def predict(self):
         self.resultat1.configure(text="")
         self.resultat2.configure(text="")
+        self.proba.configure(text="")
         stats = self.stat_read()
         if stats is None:                  # saisie invalide : on s'arrête, le message est affiché
             return
@@ -313,10 +340,11 @@ class PredictionPage(ctk.CTkFrame):
         self.vider_champs()
 
         if resultat_leg == 1:
-            self.resultat1.configure(text=f"Prédiction : Ce Pokémon est légendaire !\nProbabilité d'être légendaire : {probabilite:.2%}", text_color="#83f158")
+            self.resultat1.configure(text="Pokémon légendaire", text_color="#267D32")
         else:
-            self.resultat1.configure(text=f"Prédiction : Ce Pokémon n'est pas légendaire.\nProbabilité d'être légendaire : {probabilite:.2%}", text_color="#E74C3C")
+            self.resultat1.configure(text="Pokémon non légendaire", text_color="#C0392B")
 
+        self.proba.configure(text=f"{probabilite:.2%}")
         self.resultat2.configure(text=f"Groupe {resultat_cluster}")
         
 
