@@ -1,0 +1,57 @@
+# Projet Pokédex : niveau 1 (données tabulaires) et niveau 2 (images)
+# Python recommandé : 3.11 ou 3.12
+#
+# Installation :
+#   python -m venv .venv
+#   .venv\Scripts\activate          (Windows)   |   source .venv/bin/activate  (Linux/macOS)
+#   pip install -r requirements.txt
+
+# --- Données et calcul ---
+numpy>=1.26
+pandas>=2.1
+scipy>=1.11
+
+# --- Machine learning ---
+scikit-learn>=1.3        # KMeans, PCA, MLPClassifier, StratifiedGroupKFold, OneHotEncoder(sparse_output)
+joblib>=1.3              # sauvegarde des modèles (scaler, KMeans, classifieurs)
+
+# --- Visualisation ---
+matplotlib>=3.8
+seaborn>=0.13
+
+# --- Images ---
+pillow>=10.0             # lecture et redimensionnement des images
+kagglehub>=0.3           # téléchargement du dataset d'images Kaggle
+
+# --- Notebook ---
+ipykernel>=6.25
+ipywidgets>=8.1          # supprime l'avertissement "IProgress not found" de tqdm
+jupyter>=1.0
+
+# --- Application Pokédex ---
+streamlit>=1.30
+
+# =====================================================================
+# Optionnel : à décommenter selon les besoins
+# =====================================================================
+
+# Classification d'images avec un CNN pré-entraîné (embeddings, fine-tuning)
+# Nécessite une version de Python compatible (3.11 ou 3.12 conseillé)
+# torch>=2.2
+# torchvision>=0.17
+
+# Features d'images classiques (HOG, textures)
+# scikit-image>=0.22
+
+# Données déséquilibrées (SMOTE)
+# imbalanced-learn>=0.12
+
+# Clustering sur données mixtes (K-Prototypes)
+# kmodes>=0.12
+
+# Interprétabilité des modèles
+# shap>=0.44
+
+# Modèles de boosting
+# xgboost>=2.0
+# lightgbm>=4.0
