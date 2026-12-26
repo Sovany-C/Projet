@@ -288,17 +288,18 @@ class PredictionPage(ctk.CTkFrame):
         self.resultat1 = ctk.CTkLabel(self.zone_resultats, text="", font=("Arial", 14, "bold"))
         self.resultat1.grid(row=1, column=0, padx=20, pady=20)
 
-        ctk.CTkLabel(
+        self.texte_proba = ctk.CTkLabel(
             self.zone_resultats,
-            text="Probabilité d'être légendaire",
+            text="",
             font=("Arial", 18)
-        ).grid(row=2, column=0, pady=(10, 0)) 
+        )
+        self.texte_proba.grid(row=2, column=0, pady=(10, 0))
                
         self.proba = ctk.CTkLabel(self.zone_resultats, text="", font=("Arial", 48, "bold"))
-        self.proba.grid(row=2, column=0, pady=20)
+        self.proba.grid(row=3, column=0, pady=20)
 
         self.resultat2 = ctk.CTkLabel(self.zone_resultats, text="", font=("Arial", 14, "bold"))
-        self.resultat2.grid(row=3, column=0, padx=20, pady=20)
+        self.resultat2.grid(row=4, column=0, padx=20, pady=20)
 
         
     def stat_read(self):
@@ -330,6 +331,7 @@ class PredictionPage(ctk.CTkFrame):
         self.resultat1.configure(text="")
         self.resultat2.configure(text="")
         self.proba.configure(text="")
+        self.texte_proba.configure(text="")
         stats = self.stat_read()
         if stats is None:                  # saisie invalide : on s'arrête, le message est affiché
             return
@@ -344,6 +346,7 @@ class PredictionPage(ctk.CTkFrame):
         else:
             self.resultat1.configure(text="Pokémon non légendaire", text_color="#C0392B")
 
+        self.texte_proba.configure(text="Probabilité d'être légendaire")
         self.proba.configure(text=f"{probabilite:.2%}")
         self.resultat2.configure(text=f"Groupe {resultat_cluster}")
         
